@@ -26,8 +26,19 @@ Detecta en que app estas (ventana activa, solo Windows) y cambia los gestos solo
  Juntar las manos (aplauso) .... accion de la app
  Ambas palmas abiertas 1.2 s ... pausar / reanudar todo
 
+=========================  PERFIL JUEGO (tecla 5)  ========================
+ Mano derecha = mouse relativo (mueve la camara del juego como un mouse real)
+   Indice arriba = mirar | puno = "levantar el mouse" para recolocar la mano
+   Pinza indice = clic / mantener: disparar | Pinza medio = clic der. / mantener: apuntar
+ Mano izquierda = TECLADO
+   Mover la mano desde donde aparece (joystick) .. W / A / S / D (y diagonales)
+   Puno = Shift (correr) | Pinza indice = Espacio (saltar) | 2 dedos = Ctrl (agacharse)
+   Pinza medio = E | Pinza anular = R | Indice = F | 3 dedos = Q | Shaka = Esc
+   Pulgar arriba / abajo = 1 / 2 | 4 dedos 2 s = cambiar perfil
+   Para recentrar el joystick: saca la mano izquierda de la camara y vuelve a ponerla.
+
 Teclas (con la ventana del video seleccionada):
- [1] General [2] Tinkercad [3] Google Earth [4] PowerPoint  [A] perfil automatico
+ [1] General [2] Tinkercad [3] Google Earth [4] PowerPoint [5] Juego  [A] perfil automatico
  [P] pausa  [H] panel de ayuda  [T] ventana siempre encima  [Q] salir
 """
 import math
@@ -85,6 +96,14 @@ ZOOM_2M_PASO = 0.10           # 10 % de cambio de distancia entre manos = 1 paso
 ROT_2M_PASO = 12              # grados de giro entre manos = 1 paso de rotacion
 APLAUSO_DIST = 1.0            # distancia entre palmas (en tamanos de mano)
 T_PERDIDA = 0.35              # s sin ver la mano antes de soltar todo
+
+# Perfil JUEGO
+SENS_JUEGO = 1.0              # sensibilidad de la camara del juego (mouse relativo)
+JOY_ON = 0.45                 # cuanto mover la mano izquierda (en tamanos de mano) para pulsar W/A/S/D
+JOY_OFF = 0.30                # al volver al centro se suelta aqui (menor que JOY_ON)
+JOY_T_CENTRAR = 0.3           # s que espera al ver la mano izquierda antes de fijar el centro
+T_IZQ_PERFIL_JUEGO = 2.0      # en el juego, 4 dedos se mantiene mas para no cambiar de perfil sin querer
+TECLAS_DIRECTAS = True        # en Windows, enviar teclas por codigo fisico (los juegos las detectan mejor)
 VENTANA = "Mouse con gestos"
 PANEL_ANCHO = 430
 # =======================================================================
@@ -96,6 +115,11 @@ PANEL_ANCHO = 430
 #   "@sostener:shift+up"           mantiene las teclas mientras dure el gesto
 #   "@arrastre:right::-60:0"       arrastre corto con un boton (y modificador opcional)
 # Pinzas: "tap" = toque rapido, "mantener" = ((boton, modificador), descripcion)
+# Opciones extra de un perfil:
+#   "directo": True          envia las teclas por codigo fisico (para juegos)
+#   "mouse_relativo": True   la mano derecha mueve el mouse por desplazamiento (camara de juegos 3D)
+#   "teclado_izq": {...}     la mano izquierda es teclado: joystick W/A/S/D + gestos con teclas
+#                            cada gesto: (teclas, descripcion, "tap" o "mantener")
 PERFILES = {
     "general": {
         "nombre": "GENERAL",
@@ -189,8 +213,46 @@ PERFILES = {
         "rotar_2m": None,
         "aplauso": ("f5", "Iniciar presentacion"),
     },
+    "juego": {
+        "nombre": "JUEGO",
+        # textos del titulo de la ventana que activan este perfil solo (agrega tus juegos)
+        "ventana": ["minecraft", "roblox"],
+        "directo": True,
+        "mouse_relativo": True,
+        "pinza_indice": {"tap": ("@clic", "Clic"), "mantener": (("left", None), "Disparar / romper")},
+        "pinza_medio": {"tap": ("@clic_der", "Clic derecho"), "mantener": (("right", None), "Apuntar / usar")},
+        "pinza_anular": {"tap": ("v", "Cuerpo a cuerpo (V)"), "mantener": None},
+        "dos": ("@scroll", "Cambiar arma / objeto"),
+        "tres": ("tab", "Inventario (Tab)"),
+        "puno": None,                       # puno = levantar el mouse (sin accion)
+        "palma": ("m", "Mapa (M)"),
+        "shaka": ("g", "Granada (G)"),
+        "pulgar_arriba": ("3", "Arma 3"),
+        "pulgar_abajo": ("4", "Arma 4"),
+        "deslizar_izq": None,
+        "deslizar_der": None,
+        "zoom_2m": None,
+        "rotar_2m": None,
+        "aplauso": None,
+        "teclado_izq": {
+            "joystick": {"arriba": "w", "abajo": "s", "izquierda": "a", "derecha": "d"},
+            "gestos": {
+                "PUNO": ("shift", "Correr (Shift)", "mantener"),
+                "PINZA_INDICE": ("space", "Saltar (Espacio)", "mantener"),
+                "DOS": ("ctrl", "Agacharse (Ctrl)", "mantener"),
+                "PINZA_MEDIO": ("e", "Usar (E)", "tap"),
+                "PINZA_ANULAR": ("r", "Recargar (R)", "tap"),
+                "INDICE": ("f", "Linterna (F)", "tap"),
+                "TRES": ("q", "Habilidad (Q)", "tap"),
+                "SHAKA": ("escape", "Menu (Esc)", "tap"),
+                "PULGAR_ARRIBA": ("1", "Arma 1", "tap"),
+                "PULGAR_ABAJO": ("2", "Arma 2", "tap"),
+                # "CUATRO" sin asignar = cambiar de perfil (mantener 2 s)
+            },
+        },
+    },
 }
-ORDEN_PERFILES = ["general", "tinkercad", "earth", "powerpoint"]
+ORDEN_PERFILES = ["general", "tinkercad", "earth", "powerpoint", "juego"]
 
 NOMBRES = {
     "NINGUNO": "-", "INDICE": "Cursor", "PINZA_INDICE": "Pinza indice", "PINZA_MEDIO": "Pinza medio",
@@ -211,6 +273,90 @@ CONEXIONES = [
 URL_MODELO = ("https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
               "hand_landmarker/float16/latest/hand_landmarker.task")
 RUTA_MODELO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hand_landmarker.task")
+
+
+# ============================ ENTRADA A BAJO NIVEL ============================
+# Muchos juegos ignoran las teclas "virtuales" de pyautogui y el cursor movido con SetCursorPos.
+# En Windows se usa SendInput con codigos fisicos de tecla (scancodes) y movimiento relativo del mouse.
+_WIN = platform.system() == "Windows"
+
+# Solo letras, numeros y teclas especiales: los signos cambian de lugar segun el idioma del teclado.
+SCANCODES = {
+    "escape": 0x01, "esc": 0x01, "backspace": 0x0E, "tab": 0x0F, "enter": 0x1C, "return": 0x1C,
+    "ctrl": 0x1D, "ctrlleft": 0x1D, "shift": 0x2A, "shiftleft": 0x2A, "shiftright": 0x36,
+    "alt": 0x38, "altleft": 0x38, "space": 0x39, "capslock": 0x3A,
+    "f1": 0x3B, "f2": 0x3C, "f3": 0x3D, "f4": 0x3E, "f5": 0x3F, "f6": 0x40, "f7": 0x41, "f8": 0x42,
+    "f9": 0x43, "f10": 0x44, "f11": 0x57, "f12": 0x58,
+    # (codigo, extendida)
+    "up": (0x48, True), "down": (0x50, True), "left": (0x4B, True), "right": (0x4D, True),
+    "insert": (0x52, True), "delete": (0x53, True), "del": (0x53, True), "home": (0x47, True),
+    "end": (0x4F, True), "pageup": (0x49, True), "pagedown": (0x51, True),
+    "ctrlright": (0x1D, True), "altright": (0x38, True),
+}
+for _i, _c in enumerate("1234567890"):
+    SCANCODES[_c] = 0x02 + _i
+for _fila, _inicio in (("qwertyuiop", 0x10), ("asdfghjkl", 0x1E), ("zxcvbnm", 0x2C)):
+    for _i, _c in enumerate(_fila):
+        SCANCODES[_c] = _inicio + _i
+
+if _WIN:
+    import ctypes
+
+    class _KEYBDINPUT(ctypes.Structure):
+        _fields_ = [("wVk", ctypes.c_ushort), ("wScan", ctypes.c_ushort), ("dwFlags", ctypes.c_ulong),
+                    ("time", ctypes.c_ulong), ("dwExtraInfo", ctypes.c_size_t)]
+
+    class _MOUSEINPUT(ctypes.Structure):
+        _fields_ = [("dx", ctypes.c_long), ("dy", ctypes.c_long), ("mouseData", ctypes.c_ulong),
+                    ("dwFlags", ctypes.c_ulong), ("time", ctypes.c_ulong), ("dwExtraInfo", ctypes.c_size_t)]
+
+    class _HARDWAREINPUT(ctypes.Structure):
+        _fields_ = [("uMsg", ctypes.c_ulong), ("wParamL", ctypes.c_ushort), ("wParamH", ctypes.c_ushort)]
+
+    class _UNION(ctypes.Union):
+        _fields_ = [("ki", _KEYBDINPUT), ("mi", _MOUSEINPUT), ("hi", _HARDWAREINPUT)]
+
+    class _INPUT(ctypes.Structure):
+        _fields_ = [("type", ctypes.c_ulong), ("u", _UNION)]
+
+    def _enviar(inp):
+        ctypes.windll.user32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(_INPUT))
+
+_metodo_tecla = {}  # tecla -> "scan" | "vk", para soltarla igual que se pulso
+
+
+def es_directa(k):
+    return _WIN and TECLAS_DIRECTAS and k in SCANCODES
+
+
+def tecla_abajo(k, directo=False):
+    if directo and es_directa(k):
+        codigo = SCANCODES[k]
+        cod, ext = codigo if isinstance(codigo, tuple) else (codigo, False)
+        _enviar(_INPUT(type=1, u=_UNION(ki=_KEYBDINPUT(0, cod, 0x0008 | (0x0001 if ext else 0), 0, 0))))
+        _metodo_tecla[k] = "scan"
+    else:
+        pyautogui.keyDown(k)
+        _metodo_tecla[k] = "vk"
+
+
+def tecla_arriba(k):
+    if _metodo_tecla.pop(k, "vk") == "scan":
+        codigo = SCANCODES[k]
+        cod, ext = codigo if isinstance(codigo, tuple) else (codigo, False)
+        _enviar(_INPUT(type=1, u=_UNION(ki=_KEYBDINPUT(0, cod, 0x0008 | 0x0002 | (0x0001 if ext else 0), 0, 0))))
+    else:
+        pyautogui.keyUp(k)
+
+
+def mover_relativo(dx, dy):
+    """Mueve el mouse por desplazamiento (lo que leen los juegos 3D con el cursor bloqueado)."""
+    if not (dx or dy):
+        return
+    if _WIN:
+        _enviar(_INPUT(type=0, u=_UNION(mi=_MOUSEINPUT(int(dx), int(dy), 0, 0x0001, 0, 0))))
+    else:
+        pyautogui.moveRel(int(dx), int(dy))
 
 
 # ============================ UTILIDADES ============================
@@ -408,6 +554,10 @@ class App:
         self.teclas_gesto = []
         # mano secundaria
         self.gs, self.gs_t0, self.gs_disparado, self.teclas_mod = "NINGUNO", 0.0, False, []
+        # perfil juego: joystick de la mano izquierda y mouse relativo
+        self.teclas_joy = set()
+        self.joy_centro, self.joy_t0 = None, None
+        self.rel_prev, self.rel_acum = None, [0.0, 0.0]
         # dos manos y seguimiento de roles
         self.dm = None
         self.t_aplauso, self.aplauso_listo = 0.0, True
@@ -428,10 +578,32 @@ class App:
         self.msg, self.t_msg = texto, time.time()
         print(f"[{PERFILES[self.perfil]['nombre']}] {texto}")
 
+    def kd(self, k):
+        tecla_abajo(k, bool(self.P("directo")))
+
+    def ku(self, k):
+        tecla_arriba(k)
+
+    def presionar(self, ks):
+        """Pulsa una tecla o combinacion (ctrl+c)."""
+        if self.P("directo") and all(es_directa(k) for k in ks):
+            for k in ks:
+                self.kd(k)
+            for k in reversed(ks):
+                self.ku(k)
+        elif len(ks) > 1:
+            pyautogui.hotkey(*ks)
+        else:
+            pyautogui.press(ks[0])
+
     def mapear(self, palma, w, h):
+        """Posicion en pantalla SIN limitar a los bordes (el mouse relativo la necesita asi)."""
         nx = (palma[0] / w - ZONA_X[0]) / (ZONA_X[1] - ZONA_X[0])
         ny = (palma[1] / h - ZONA_Y[0]) / (ZONA_Y[1] - ZONA_Y[0])
-        return min(max(nx, 0), 1) * (self.sw - 1), min(max(ny, 0), 1) * (self.sh - 1)
+        return nx * (self.sw - 1), ny * (self.sh - 1)
+
+    def limitar(self, x, y):
+        return min(max(x, 0), self.sw - 1), min(max(y, 0), self.sh - 1)
 
     def pos_hace(self, segundos):
         if not self.hist_cursor:
@@ -473,27 +645,23 @@ class App:
             _, teclas, seg = accion.split(":")
             ks = partir(teclas)
             for k in ks:
-                pyautogui.keyDown(k)
+                self.kd(k)
             self.pendientes.append((time.time() + float(seg), ks))
         elif accion.startswith("@arrastre:"):
             _, boton, mod, dx, dy = accion.split(":")
             x, y = pyautogui.position()
             if mod:
-                pyautogui.keyDown(mod)
+                self.kd(mod)
             pyautogui.mouseDown(button=boton)
             pyautogui.moveRel(int(dx), int(dy), duration=0.15)
             pyautogui.mouseUp(button=boton)
             if mod:
-                pyautogui.keyUp(mod)
+                self.ku(mod)
             pyautogui.moveTo(x, y)
         elif accion.startswith("@"):
             return
         else:
-            ks = partir(accion)
-            if len(ks) > 1:
-                pyautogui.hotkey(*ks)
-            else:
-                pyautogui.press(ks[0])
+            self.presionar(partir(accion))
         if desc:
             self.avisar(desc)
 
@@ -507,10 +675,10 @@ class App:
         if self.pinza and self.pinza["arrastrando"]:
             pyautogui.mouseUp(button=self.pinza["boton"])
             if self.pinza["mod"]:
-                pyautogui.keyUp(self.pinza["mod"])
+                self.ku(self.pinza["mod"])
         self.pinza = None
         for k in reversed(self.teclas_gesto):
-            pyautogui.keyUp(k)
+            self.ku(k)
         self.teclas_gesto = []
         self.g, self.g_disparado = "NINGUNO", False
         self.scroll_ref = self.vol_ref = None
@@ -519,8 +687,12 @@ class App:
 
     def soltar_secundaria(self):
         for k in reversed(self.teclas_mod):
-            pyautogui.keyUp(k)
+            self.ku(k)
         self.teclas_mod = []
+        for k in self.teclas_joy:
+            self.ku(k)
+        self.teclas_joy = set()
+        self.joy_centro = self.joy_t0 = None  # al volver, el joystick se centra de nuevo
         self.gs, self.gs_disparado = "NINGUNO", False
         self.est_s.reiniciar()
 
@@ -529,7 +701,7 @@ class App:
         self.soltar_secundaria()
         for _, ks in self.pendientes:
             for k in reversed(ks):
-                pyautogui.keyUp(k)
+                self.ku(k)
         self.pendientes = []
         self.dm = None
 
@@ -538,7 +710,7 @@ class App:
         for t, ks in self.pendientes:
             if ahora >= t:
                 for k in reversed(ks):
-                    pyautogui.keyUp(k)
+                    self.ku(k)
             else:
                 quedan.append((t, ks))
         self.pendientes = quedan
@@ -586,7 +758,7 @@ class App:
             if a and a[0].startswith("@sostener:"):
                 self.teclas_gesto = partir(a[0].split(":", 1)[1])
                 for k in self.teclas_gesto:
-                    pyautogui.keyDown(k)
+                    self.kd(k)
                 self.avisar(a[1])
             elif a:
                 self.ejecutar(a[0], a[1])
@@ -598,16 +770,17 @@ class App:
             if p["arrastrando"]:
                 pyautogui.mouseUp(button=p["boton"])
                 if p["mod"]:
-                    pyautogui.keyUp(p["mod"])
+                    self.ku(p["mod"])
             elif not p["largo"]:
                 tap = p["cfg"].get("tap")
                 if tap:
-                    if tap[0].startswith("@clic") or tap[0].startswith("@doble"):
+                    relativo = self.P("mouse_relativo")
+                    if not relativo and (tap[0].startswith("@clic") or tap[0].startswith("@doble")):
                         self.mover(*p["pos"])
                     self.ejecutar(*tap)
             self.pinza = None
         for k in reversed(self.teclas_gesto):
-            pyautogui.keyUp(k)
+            self.ku(k)
         self.teclas_gesto = []
         self.scroll_ref = self.vol_ref = None
 
@@ -624,8 +797,10 @@ class App:
 
     def paso_principal(self, m, g, ahora, dt, w, h):
         tx, ty = self.mapear(m.palma, w, h)
-        sx, sy = self.fx(tx, ahora), self.fy(ty, ahora)
+        rx, ry = self.fx(tx, ahora), self.fy(ty, ahora)  # sin limitar (para el mouse relativo)
+        sx, sy = self.limitar(rx, ry)
         self.hist_cursor.append((ahora, sx, sy))
+        relativo = self.P("mouse_relativo")
 
         # deslizar (swipe) con la mano abierta
         if m.n_estirados() >= 3:
@@ -660,9 +835,10 @@ class App:
                 movido = _d(m.palma, p["palma0"]) / w > MOV_INICIO_ARRASTRE
                 if mant and (sostenido > T_MANTENER_PINZA or movido):
                     (boton, mod), desc = mant
-                    self.mover(*p["pos"])
+                    if not relativo:
+                        self.mover(*p["pos"])
                     if mod:
-                        pyautogui.keyDown(mod)
+                        self.kd(mod)
                     pyautogui.mouseDown(button=boton)
                     p.update(arrastrando=True, boton=boton, mod=mod)
                     self.avisar(desc)
@@ -709,14 +885,86 @@ class App:
                     sostenido = 0.0
             self.accion_mantenida("palma", T_PALMA, sostenido, "Palma")
 
-        if mover:
+        if not mover:
+            self.rel_prev = None  # como levantar el mouse: la mano se puede recolocar
+        elif relativo:
+            # mueve el mouse lo mismo que se movio la mano (lo que necesitan los juegos 3D)
+            if self.rel_prev is not None:
+                self.rel_acum[0] += (rx - self.rel_prev[0]) * SENS_JUEGO
+                self.rel_acum[1] += (ry - self.rel_prev[1]) * SENS_JUEGO
+                ix, iy = int(self.rel_acum[0]), int(self.rel_acum[1])
+                mover_relativo(ix, iy)
+                self.rel_acum[0] -= ix
+                self.rel_acum[1] -= iy
+            self.rel_prev = (rx, ry)
+        else:
             self.mover(sx, sy)
 
     # ---------- mano secundaria ----------
-    def paso_secundaria(self, m, g, ahora):
+    def siguiente_perfil(self, ahora):
+        i = (ORDEN_PERFILES.index(self.perfil) + 1) % len(ORDEN_PERFILES)
+        self.cambiar_perfil(ORDEN_PERFILES[i], manual=True)
+        self.gs = "CUATRO"  # para que no vuelva a cambiar mientras sigan los 4 dedos
+        self.gs_t0, self.gs_disparado = ahora, True
+
+    def paso_teclado_izq(self, m, g, ahora):
+        """Perfil juego: la mano izquierda es teclado (joystick W/A/S/D + gestos con teclas)."""
+        cfg = self.P("teclado_izq")
+
+        # --- joystick: la posicion de la mano respecto al centro pulsa W/A/S/D ---
+        if self.joy_centro is None:
+            if self.joy_t0 is None:
+                self.joy_t0 = ahora
+            self.progreso = ((ahora - self.joy_t0) / JOY_T_CENTRAR, "Centrando joystick")
+            if ahora - self.joy_t0 >= JOY_T_CENTRAR:
+                self.joy_centro = m.palma
+                self.avisar("Joystick centrado")
+        objetivo = set()
+        if self.joy_centro is not None:
+            dx = (m.palma[0] - self.joy_centro[0]) / m.tam
+            dy = (m.palma[1] - self.joy_centro[1]) / m.tam
+            j = cfg["joystick"]
+            for tecla, valor in ((j.get("arriba"), -dy), (j.get("abajo"), dy),
+                                 (j.get("izquierda"), -dx), (j.get("derecha"), dx)):
+                # histeresis: cuesta mas pulsar que mantener, asi no "parpadea" en el borde
+                if tecla and valor > (JOY_OFF if tecla in self.teclas_joy else JOY_ON):
+                    objetivo.add(tecla)
+        for k in self.teclas_joy - objetivo:
+            self.ku(k)
+        for k in objetivo - self.teclas_joy:
+            self.kd(k)
+        self.teclas_joy = objetivo
+
+        # --- gestos de la mano: teclas extra ---
+        gestos = cfg.get("gestos", {})
         if g != self.gs:
             for k in reversed(self.teclas_mod):
-                pyautogui.keyUp(k)
+                self.ku(k)
+            self.teclas_mod = []
+            self.gs, self.gs_t0, self.gs_disparado = g, ahora, False
+            a = gestos.get(g)
+            if a:
+                teclas, desc, modo = a
+                if modo == "mantener":
+                    self.teclas_mod = partir(teclas)
+                    for k in self.teclas_mod:
+                        self.kd(k)
+                    self.avisar(desc)
+                else:
+                    self.ejecutar(teclas, desc)
+        if g == "CUATRO" and "CUATRO" not in gestos and not self.gs_disparado:
+            t = ahora - self.gs_t0
+            self.progreso = (t / T_IZQ_PERFIL_JUEGO, "Cambiar perfil")
+            if t >= T_IZQ_PERFIL_JUEGO:
+                self.siguiente_perfil(ahora)
+
+    def paso_secundaria(self, m, g, ahora):
+        if self.P("teclado_izq"):
+            self.paso_teclado_izq(m, g, ahora)
+            return
+        if g != self.gs:
+            for k in reversed(self.teclas_mod):
+                self.ku(k)
             self.teclas_mod = []
             self.gs, self.gs_t0, self.gs_disparado = g, ahora, False
             if g == "PUNO":
@@ -724,7 +972,7 @@ class App:
                 if a:
                     self.teclas_mod = partir(a[0])
                     for k in self.teclas_mod:
-                        pyautogui.keyDown(k)
+                        self.kd(k)
                     self.avisar(a[1])
         t = ahora - self.gs_t0
         mapa = {"INDICE": ("izq_1", "Izq 1 dedo"), "DOS": ("izq_2", "Izq 2 dedos"), "TRES": ("izq_3", "Izq 3 dedos")}
@@ -741,18 +989,16 @@ class App:
         elif g == "CUATRO":
             self.progreso = (t / T_IZQ_PERFIL, "Cambiar perfil")
             if t >= T_IZQ_PERFIL:
-                i = (ORDEN_PERFILES.index(self.perfil) + 1) % len(ORDEN_PERFILES)
-                self.cambiar_perfil(ORDEN_PERFILES[i], manual=True)
-                self.gs = "CUATRO"
-                self.gs_t0, self.gs_disparado = ahora, True
+                self.siguiente_perfil(ahora)
 
     # ---------- dos manos ----------
     def paso_dos_manos(self, mp_, ms, gp, gs, ahora, crudos=("", "")):
         """Devuelve True si las dos manos estan haciendo un gesto conjunto."""
         sep = _d(mp_.palma, ms.palma) / ((mp_.tam + ms.tam) / 2)
 
-        # zoom / rotar con pinza en ambas manos
-        if gp == "PINZA_INDICE" and gs == "PINZA_INDICE":
+        # zoom / rotar con pinza en ambas manos (solo si el perfil lo usa: en juegos cada mano va por su lado)
+        usa_2m = self.P("zoom_2m") or self.P("rotar_2m")
+        if usa_2m and gp == "PINZA_INDICE" and gs == "PINZA_INDICE":
             a, b = mp_.punto_pinza, ms.punto_pinza
             d = _d(a, b)
             ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
@@ -760,12 +1006,12 @@ class App:
                 if self.pinza and self.pinza["arrastrando"]:
                     pyautogui.mouseUp(button=self.pinza["boton"])
                     if self.pinza["mod"]:
-                        pyautogui.keyUp(self.pinza["mod"])
+                        self.ku(self.pinza["mod"])
                 self.pinza = None  # cancela el clic de la pinza
                 self.salir_gesto(self.g)
                 self.g, self.g_t0 = "PINZA_INDICE", ahora
                 for k in reversed(self.teclas_mod):
-                    pyautogui.keyUp(k)
+                    self.ku(k)
                 self.teclas_mod = []
                 self.gs = "PINZA_INDICE"
                 self.dm = {"d": d, "ang": ang}
@@ -805,7 +1051,7 @@ class App:
         # aplauso: juntar las manos
         if sep > 2.0:
             self.aplauso_listo = True
-        if (not self.pausado and self.aplauso_listo and sep < APLAUSO_DIST
+        if (self.P("aplauso") and not self.pausado and self.aplauso_listo and sep < APLAUSO_DIST
                 and "PINZA" not in gp and "PINZA" not in gs and ahora - self.t_aplauso > 1.5):
             self.accion_perfil("aplauso")
             self.t_aplauso, self.aplauso_listo = ahora, False
@@ -849,7 +1095,8 @@ class App:
 
         dedo = self.g.split("_")[1].lower() if self.g.startswith("PINZA") else None
         crudo_p = clasificar(principal, dedo) if principal else ""
-        crudo_s = clasificar(secundaria, "indice" if self.dm else None) if secundaria else ""
+        dedo_s = self.gs.split("_")[1].lower() if self.gs.startswith("PINZA") else None
+        crudo_s = clasificar(secundaria, dedo_s) if secundaria else ""
         gp = self.est_p.actualizar(crudo_p) if principal else None
         gs = self.est_s.actualizar(crudo_s) if secundaria else None
 
@@ -866,7 +1113,8 @@ class App:
                 self.soltar_principal()
             if secundaria:
                 self.paso_secundaria(secundaria, gs, ahora)
-            elif ahora - self.t_vista_s > T_PERDIDA and (self.gs != "NINGUNO" or self.teclas_mod):
+            elif ahora - self.t_vista_s > T_PERDIDA and (self.gs != "NINGUNO" or self.teclas_mod
+                                                          or self.teclas_joy or self.joy_t0 is not None):
                 self.soltar_secundaria()
 
         self.dibujar_manos(frame, principal, secundaria, gp, gs)
@@ -891,6 +1139,19 @@ class App:
             a = tuple(int(v) for v in principal.punto_pinza)
             b = tuple(int(v) for v in secundaria.punto_pinza)
             cv2.line(frame, a, b, (0, 255, 255), 3)
+        # joystick de la mano izquierda (perfil juego)
+        if self.P("teclado_izq") and self.joy_centro and secundaria:
+            c = (int(self.joy_centro[0]), int(self.joy_centro[1]))
+            pal = (int(secundaria.palma[0]), int(secundaria.palma[1]))
+            cv2.circle(frame, c, int(JOY_ON * secundaria.tam), (255, 180, 0), 2)
+            cv2.circle(frame, c, 4, (255, 180, 0), -1)
+            cv2.line(frame, c, pal, (0, 255, 255) if self.teclas_joy else (255, 180, 0), 2)
+        if self.P("teclado_izq"):
+            orden = ["w", "a", "s", "d"]
+            activas = sorted(self.teclas_joy, key=lambda k: orden.index(k) if k in orden else 9) + self.teclas_mod
+            if activas:
+                cv2.putText(frame, " ".join(k.upper() for k in activas), (10, h - 45),
+                            cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 255, 255), 2, cv2.LINE_AA)
 
     def componer(self, frame, fps):
         h, w = frame.shape[:2]
@@ -923,9 +1184,30 @@ class App:
             t = v["tap"][1] if v.get("tap") else "-"
             return t + (f" | mant: {v['mantener'][1]}" if v.get("mantener") else "")
 
+        ti = perf.get("teclado_izq")
+        if ti:
+            j = ti["joystick"]
+            seccion_izq = [("#", "MANO IZQUIERDA = TECLADO"),
+                           ("Mover la mano", "/".join(j[k].upper() for k in ("arriba", "izquierda", "abajo", "derecha")
+                                                      if j.get(k)))]
+            for g_, (_t, desc, modo) in ti.get("gestos", {}).items():
+                seccion_izq.append((NOMBRES.get(g_, g_), desc + (" (mantener)" if modo == "mantener" else "")))
+            if "CUATRO" not in ti.get("gestos", {}):
+                seccion_izq.append((f"4 dedos {T_IZQ_PERFIL_JUEGO:g}s", "Cambiar perfil"))
+            seccion_dos = [("Ambas palmas 1.2s", "Pausa / reanudar")]
+        else:
+            seccion_izq = [("#", "MANO IZQUIERDA"),
+                           ("1 / 2 / 3 dedos", f"{d('izq_1')} / {d('izq_2')} / {d('izq_3')}"),
+                           ("Puno", d("izq_puno")),
+                           ("4 dedos 1s", "Cambiar perfil")]
+            seccion_dos = [("Pinza ambas: abrir", d("zoom_2m")),
+                           ("Pinza ambas: girar", d("rotar_2m")),
+                           ("Juntar manos", d("aplauso")),
+                           ("Ambas palmas 1.2s", "Pausa / reanudar")]
+
         lineas = [
             ("#", f"PERFIL {perf['nombre']}"),
-            ("Indice arriba", "Mover cursor"),
+            ("Indice arriba", "Mover camara (relativo)" if perf.get("mouse_relativo") else "Mover cursor"),
             ("Pulgar+indice", pz("pinza_indice")),
             ("Pulgar+medio", pz("pinza_medio")),
             ("Pulgar+anular", pz("pinza_anular")),
@@ -936,26 +1218,21 @@ class App:
             ("Shaka", d("shaka")),
             ("Pulgar arr / abj", f"{d('pulgar_arriba')} / {d('pulgar_abajo')}"),
             ("Deslizar izq / der", f"{d('deslizar_izq')} / {d('deslizar_der')}"),
-            ("#", "MANO IZQUIERDA"),
-            ("1 / 2 / 3 dedos", f"{d('izq_1')} / {d('izq_2')} / {d('izq_3')}"),
-            ("Puno", d("izq_puno")),
-            ("4 dedos 1s", "Cambiar perfil"),
+            *seccion_izq,
             ("#", "DOS MANOS"),
-            ("Pinza ambas: abrir", d("zoom_2m")),
-            ("Pinza ambas: girar", d("rotar_2m")),
-            ("Juntar manos", d("aplauso")),
-            ("Ambas palmas 1.2s", "Pausa / reanudar"),
-            ("#", "[1-4] perfil [A] auto [P] pausa [H] ayuda [Q] salir"),
+            *seccion_dos,
+            ("#", f"[1-{len(ORDEN_PERFILES)}] perfil [A] auto [P] pausa [H] ayuda [Q] salir"),
         ]
-        y = 22
+        paso = min(20, (h - 26) // len(lineas))  # se aprieta si hay muchas lineas
+        y = 20
         for izq, der in lineas:
             if izq == "#":
-                y += 4
+                y += 3
                 cv2.putText(panel, der, (8, y), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 220, 255), 1, cv2.LINE_AA)
             else:
                 cv2.putText(panel, izq, (8, y), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (200, 200, 200), 1, cv2.LINE_AA)
                 cv2.putText(panel, der[:38], (150, y), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 255), 1, cv2.LINE_AA)
-            y += 20
+            y += paso
         return np.hstack([frame, panel])
 
     # ---------- bucle principal ----------
@@ -1017,7 +1294,7 @@ class App:
                         cv2.setWindowProperty(VENTANA, cv2.WND_PROP_TOPMOST, 1 if self.encima else 0)
                     except Exception:
                         pass
-                elif tecla in (ord("1"), ord("2"), ord("3"), ord("4")):
+                elif ord("1") <= tecla < ord("1") + len(ORDEN_PERFILES):
                     self.cambiar_perfil(ORDEN_PERFILES[tecla - ord("1")], manual=True)
         finally:
             self.soltar_todo()

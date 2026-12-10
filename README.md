@@ -9,6 +9,7 @@ Detecta qué programa tienes abierto y cambia los gestos solo. Trae perfiles par
 - **Tinkercad**
 - **Google Earth**
 - **PowerPoint**
+- **Juego**: la mano izquierda hace de **teclado** (W, A, S, D y más teclas) y la derecha de **mouse**, para jugar
 
 ---
 
@@ -19,6 +20,7 @@ Detecta qué programa tienes abierto y cambia los gestos solo. Trae perfiles par
 3. [Cómo usarlo](#cómo-usarlo)
 4. [Gestos](#gestos)
 5. [Acciones de cada perfil](#acciones-de-cada-perfil)
+   - [Perfil Juego](#juego-mano-izquierda--teclado)
 6. [Teclas de la ventana](#teclas-de-la-ventana)
 7. [La ventana de video](#la-ventana-de-video)
 8. [Configuración](#configuración)
@@ -199,6 +201,67 @@ Los gestos que se mantienen (tres dedos, puño, palma) muestran una **barra de p
 | Pinza con dos manos | Zoom |
 | Aplauso | Iniciar presentación (`F5`) |
 
+### Juego (mano izquierda = teclado)
+
+Este perfil sirve para jugar: la **mano derecha es el mouse** y la **mano izquierda es el teclado**.
+Actívalo con la tecla `5` o con 4 dedos de la mano izquierda. También se activa solo si la ventana activa se llama *Minecraft* o *Roblox* (puedes añadir más juegos en `"ventana"`).
+
+#### Mano izquierda: joystick W / A / S / D
+
+Cuando aparece la mano izquierda, el programa espera 0,3 s y **fija ahí el centro del joystick** (se dibuja un círculo azul). Después:
+
+| Mover la mano izquierda… | Tecla que se mantiene pulsada |
+|---|---|
+| Hacia arriba | `W` (avanzar) |
+| Hacia abajo | `S` (retroceder) |
+| A la izquierda | `A` |
+| A la derecha | `D` |
+| En diagonal | Dos teclas a la vez (por ejemplo `W` + `D`) |
+| De vuelta al centro | Se sueltan |
+
+Las teclas se quedan pulsadas mientras la mano siga fuera del círculo, como un joystick de verdad. Las teclas pulsadas se ven en grande en el video.
+
+**Para recentrar el joystick**, saca la mano izquierda de la cámara y vuelve a ponerla donde quieras el centro.
+
+#### Mano izquierda: gestos con teclas
+
+Mientras mueves el joystick puedes hacer estos gestos con la misma mano:
+
+| Gesto izquierdo | Tecla | Tipo |
+|---|---|---|
+| Palma abierta | (solo caminar) | — |
+| **Puño** | `Shift` (correr) | se mantiene mientras dure el gesto |
+| **Pinza índice** | `Espacio` (saltar) | se mantiene mientras dure el gesto |
+| **2 dedos** | `Ctrl` (agacharse) | se mantiene mientras dure el gesto |
+| Pinza medio | `E` (usar / interactuar) | un toque |
+| Pinza anular | `R` (recargar) | un toque |
+| Índice | `F` (linterna) | un toque |
+| 3 dedos | `Q` (habilidad) | un toque |
+| Shaka | `Esc` (menú) | un toque |
+| Pulgar arriba / abajo | `1` / `2` (armas) | un toque |
+| 4 dedos, **2 s** | Cambiar de perfil | — |
+
+#### Mano derecha: mouse para juegos
+
+| Gesto derecho | Acción |
+|---|---|
+| **Índice arriba** | Mover la cámara / apuntar |
+| **Puño** (o cualquier otro gesto) | "Levantar el mouse": la cámara se queda quieta y puedes recolocar la mano |
+| Pinza índice | Clic / mantener: **disparar** o romper (botón izquierdo pulsado) |
+| Pinza medio | Clic derecho / mantener: **apuntar** o usar (botón derecho pulsado) |
+| Pinza anular | `V` (cuerpo a cuerpo) |
+| 2 dedos sube/baja | Rueda del mouse (cambiar arma u objeto) |
+| 3 dedos 0,8 s | `Tab` (inventario) |
+| Palma quieta 1 s | `M` (mapa) |
+| Shaka 0,8 s | `G` (granada) |
+| Pulgar arriba / abajo | `3` / `4` (armas) |
+
+En este perfil el ratón es **relativo**: mueve el ratón lo mismo que se mueve la mano, como un ratón de verdad, en vez de ponerlo en un punto de la pantalla. Así funciona en juegos 3D, que bloquean el cursor en el centro. Si llegas al borde, haz un puño, recoloca la mano y vuelve a levantar el índice.
+
+En este perfil no hay zoom con dos manos ni aplauso, para que cada mano trabaje por su lado. La pausa con las dos palmas abiertas sigue funcionando.
+
+> Todas las teclas se cambian en el perfil `"juego"` de `PERFILES` (ver [Crear o cambiar un perfil](#crear-o-cambiar-un-perfil)). Por ejemplo, para que el puño sea `C` en vez de `Shift`: `"PUNO": ("c", "Agacharse (C)", "mantener")`.
+
 ### Cambio automático de perfil
 
 Cada 0,7 s el programa lee el **título de la ventana activa** (con `pygetwindow`, solo en Windows):
@@ -206,9 +269,10 @@ Cada 0,7 s el programa lee el **título de la ventana activa** (con `pygetwindow
 - Si contiene `tinkercad` → perfil Tinkercad
 - Si contiene `google earth` o `earth.google` → perfil Google Earth
 - Si contiene `powerpoint` → perfil PowerPoint
+- Si contiene `minecraft` o `roblox` → perfil Juego
 - Si no → perfil General
 
-Si eliges un perfil a mano (teclas `1`–`4` o 4 dedos con la izquierda), el modo automático se apaga. Pulsa `A` para encenderlo otra vez.
+Si eliges un perfil a mano (teclas `1`–`5` o 4 dedos con la izquierda), el modo automático se apaga. Pulsa `A` para encenderlo otra vez.
 
 ---
 
@@ -222,6 +286,7 @@ Funcionan con la ventana del video seleccionada.
 | `2` | Perfil Tinkercad |
 | `3` | Perfil Google Earth |
 | `4` | Perfil PowerPoint |
+| `5` | Perfil Juego |
 | `A` | Activar / desactivar el perfil automático |
 | `P` | Pausa / reanudar |
 | `H` | Mostrar / ocultar el panel de ayuda |
@@ -261,6 +326,11 @@ Todo se ajusta al principio de [mouse_gestos_pro.py](mouse_gestos_pro.py), en el
 | `SWIPE_DIST` / `SWIPE_TIEMPO` | `0.20` / `0.30` s | Cuánto y en cuánto tiempo hay que mover la mano para que cuente como deslizar. |
 | `SCROLL_VEL` | `6` | Velocidad máxima de scroll (muescas por segundo). |
 | `T_PERDIDA` | `0.35` s | Si la mano desaparece más que esto, se suelta todo (botones y teclas). |
+| `SENS_JUEGO` | `1.0` | Sensibilidad de la cámara en el perfil Juego. Súbela si giras poco, bájala si giras demasiado. |
+| `JOY_ON` / `JOY_OFF` | `0.45` / `0.30` | Cuánto mover la mano izquierda (en tamaños de mano) para pulsar W/A/S/D, y dónde se sueltan al volver. |
+| `JOY_T_CENTRAR` | `0.3` s | Tiempo que espera al ver la mano izquierda antes de fijar el centro del joystick. |
+| `T_IZQ_PERFIL_JUEGO` | `2.0` s | En el perfil Juego, 4 dedos se mantiene más tiempo para no cambiar de perfil sin querer. |
+| `TECLAS_DIRECTAS` | `True` | En Windows, envía las teclas por código físico (*scancode*), que es lo que leen los juegos. |
 
 ---
 
@@ -324,10 +394,18 @@ Un gesto nuevo solo se acepta si aparece **3 frames seguidos** (2 para las pinza
 - Si sueltas la pinza **antes de 0,35 s** y sin mover la mano → **toque** (clic, clic derecho, etc.).
 - Si la mantienes más tiempo **o** mueves la mano → **mantener**: pulsa el botón (con Shift u otra tecla si el perfil lo pide) y arrastra hasta que sueltes.
 
-### 8. Seguridad
+### 8. Teclado y mouse para juegos
+
+Muchos juegos no reciben las teclas que manda `pyautogui` ni el cursor movido con `moveTo`. En los perfiles con `"directo": True` (el perfil Juego), en Windows:
+
+- **Teclas**: se envían con `SendInput` usando el **código físico** de la tecla (*scancode*). Solo letras, números y teclas especiales (Shift, Ctrl, Espacio, Esc, flechas, F1–F12…). Los signos (`/`, `+`, etc.) se envían de la forma normal, porque su posición cambia según el idioma del teclado.
+- **Mouse**: con `"mouse_relativo": True` se mandan **desplazamientos** (`MOUSEEVENTF_MOVE`) en vez de posiciones. Los juegos con el cursor bloqueado leen eso para girar la cámara.
+- **Joystick**: compara la posición de la palma izquierda con el centro, medida en tamaños de mano. Tiene **histéresis**: hace falta alejarse 0,45 para pulsar una tecla y volver por debajo de 0,30 para soltarla, así no parpadea en el borde.
+
+### 9. Seguridad
 
 - Si la mano sale de la cámara más de 0,35 s, **se sueltan** todos los botones y teclas pulsados.
-- Al cambiar de perfil, pausar o cerrar el programa también se suelta todo.
+- Al cambiar de perfil, pausar o cerrar el programa también se suelta todo, incluidas las teclas del joystick.
 - `pyautogui.FAILSAFE` está desactivado, así que llevar el ratón a una esquina **no** detiene el programa. Para parar usa la pausa (las dos palmas o `P`) o `Q`.
 
 ---
@@ -372,6 +450,30 @@ Para las pinzas, `mantener` es `((botón, tecla_modificadora), "descripción")`.
 
 Para zoom y rotación con dos manos, la acción es un par: `(("acción +", "acción -"), "descripción")`.
 
+### Opciones para juegos
+
+| Clave del perfil | Qué hace |
+|---|---|
+| `"directo": True` | Envía las teclas por código físico (los juegos las detectan mejor). |
+| `"mouse_relativo": True` | La mano derecha mueve el ratón por desplazamiento, para juegos 3D. |
+| `"teclado_izq": {...}` | La mano izquierda pasa a ser teclado. Tiene dos partes: |
+
+```python
+"teclado_izq": {
+    "joystick": {"arriba": "w", "abajo": "s", "izquierda": "a", "derecha": "d"},
+    "gestos": {
+        # GESTO: (teclas, "descripción", "mantener" o "tap")
+        "PUNO": ("shift", "Correr (Shift)", "mantener"),   # pulsada mientras dure el gesto
+        "PINZA_MEDIO": ("e", "Usar (E)", "tap"),          # un solo toque
+    },
+},
+```
+
+- **`joystick`**: qué tecla corresponde a cada dirección. Para usar las flechas, pon `"up"`, `"down"`, `"left"` y `"right"`.
+- **`gestos`**: los nombres posibles son `PALMA`, `PUNO`, `INDICE`, `DOS`, `TRES`, `CUATRO`, `SHAKA`, `PULGAR_ARRIBA`, `PULGAR_ABAJO`, `PINZA_INDICE`, `PINZA_MEDIO` y `PINZA_ANULAR`. Si no asignas `CUATRO`, sirve para cambiar de perfil.
+
+Para tener varios juegos con controles distintos, copia el perfil `"juego"` con otra clave (por ejemplo `"minecraft"`), cambia sus teclas y su `"ventana"`, y agrégalo a `ORDEN_PERFILES`. Tendrá su propia tecla numérica (`6`, `7`…).
+
 ---
 
 ## Problemas frecuentes
@@ -404,6 +506,15 @@ Pon las dos manos frente a la cámara un momento: el programa se recalibra solo.
 Descarga el archivo desde el enlace que aparece en la consola y guárdalo como `hand_landmarker.task` en la misma carpeta que el script.
 
 ---
+
+**El juego no reacciona a las teclas o al mouse**
+Comprueba que estés en el perfil Juego (`"directo": True`). Algunos juegos con anti-trampas bloquean toda entrada simulada; con esos no hay nada que hacer. Si el juego se ejecuta como administrador, ejecuta también este programa como administrador.
+
+**La cámara del juego gira muy poco o demasiado**
+Ajusta `SENS_JUEGO` o la sensibilidad dentro del juego.
+
+**El personaje camina solo**
+El centro del joystick quedó mal puesto. Saca la mano izquierda de la cámara y vuelve a ponerla en el sitio que quieras como centro. Si hace falta, sube `JOY_ON`.
 
 ## Archivos
 
