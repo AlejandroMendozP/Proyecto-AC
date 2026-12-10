@@ -34,7 +34,8 @@ Detecta en que app estas (ventana activa, solo Windows) y cambia los gestos solo
    Mover la mano desde donde aparece (joystick) .. W / A / S / D (y diagonales)
    Puno = Shift (correr) | Pinza indice = Espacio (saltar) | 2 dedos = Ctrl (agacharse)
    Pinza medio = E | Pinza anular = R | Indice = F | 3 dedos = Q | Shaka = Esc
-   Pulgar arriba / abajo = 1 / 2 | 4 dedos 2 s = cambiar perfil
+   Pulgar arriba / abajo = 1 / 2 | 4 dedos = caminar (igual que la palma)
+ Cambiar de perfil en el juego: SHAKA con la mano DERECHA durante 1.5 s
    Para recentrar el joystick: saca la mano izquierda de la camara y vuelve a ponerla.
 
 Teclas (con la ventana del video seleccionada):
@@ -76,6 +77,10 @@ FILTRO_BETA = 0.007           # mas alto = responde mas rapido al moverte rapido
 
 PINZA_ON = 0.25               # sube a 0.30 si no detecta tus pinzas
 PINZA_OFF = 0.38              # al soltar (debe ser mayor que PINZA_ON)
+# Pinzas rapidas (perfiles con "pinza_rapida": True, como JUEGO)
+PINZA_OFF_RAPIDA = 0.31       # se suelta abriendo menos los dedos = puedes repetir mas rapido
+FRAMES_PINZA_RAPIDA = 1       # frames para confirmar la pinza (1 = sin espera; 2 si dispara solo)
+RAFAGA_CPS = 12               # clics por segundo del modo rafaga (pinza mantenida)
 FRAMES_ESTABLE = 3            # frames iguales para aceptar un gesto (evita falsos)
 T_MANTENER_PINZA = 0.35       # s: pinza mas larga que esto = arrastrar
 MOV_INICIO_ARRASTRE = 0.035   # si mueves la mano esto durante la pinza, empieza a arrastrar
@@ -102,7 +107,7 @@ SENS_JUEGO = 1.0              # sensibilidad de la camara del juego (mouse relat
 JOY_ON = 0.45                 # cuanto mover la mano izquierda (en tamanos de mano) para pulsar W/A/S/D
 JOY_OFF = 0.30                # al volver al centro se suelta aqui (menor que JOY_ON)
 JOY_T_CENTRAR = 0.3           # s que espera al ver la mano izquierda antes de fijar el centro
-T_IZQ_PERFIL_JUEGO = 2.0      # en el juego, 4 dedos se mantiene mas para no cambiar de perfil sin querer
+T_PERFIL_JUEGO = 1.5          # s de shaka con la mano DERECHA para cambiar de perfil en el juego
 TECLAS_DIRECTAS = True        # en Windows, enviar teclas por codigo fisico (los juegos las detectan mejor)
 VENTANA = "Mouse con gestos"
 PANEL_ANCHO = 430
@@ -219,16 +224,20 @@ PERFILES = {
         "ventana": ["minecraft", "roblox"],
         "directo": True,
         "mouse_relativo": True,
-        "pinza_indice": {"tap": ("@clic", "Clic"), "mantener": (("left", None), "Disparar / romper")},
-        "pinza_medio": {"tap": ("@clic_der", "Clic derecho"), "mantener": (("right", None), "Apuntar / usar")},
-        "pinza_anular": {"tap": ("v", "Cuerpo a cuerpo (V)"), "mantener": None},
-        "dos": ("@scroll", "Cambiar arma / objeto"),
-        "tres": ("tab", "Inventario (Tab)"),
+        "pinza_rapida": True,
+        # "gatillo": el boton se pulsa AL CERRAR la pinza y se suelta al abrirla (como un mouse real)
+        # "rafaga":  mientras la pinza este cerrada hace RAFAGA_CPS clics por segundo (armas semiautomaticas)
+        # Mano derecha = SOLO mouse: mover, clic izquierdo y clic derecho
+        "pinza_indice": {"gatillo": ("left", "Clic izquierdo")},
+        "pinza_medio": {"gatillo": ("right", "Clic derecho")},
+        "pinza_anular": None,
+        "dos": None,
+        "tres": None,
         "puno": None,                       # puno = levantar el mouse (sin accion)
-        "palma": ("m", "Mapa (M)"),
-        "shaka": ("g", "Granada (G)"),
-        "pulgar_arriba": ("3", "Arma 3"),
-        "pulgar_abajo": ("4", "Arma 4"),
+        "palma": None,
+        "shaka": ("@siguiente_perfil", "Cambiar perfil"),  # shaka DERECHO 1.5 s (la izquierda camina)
+        "pulgar_arriba": None,
+        "pulgar_abajo": None,
         "deslizar_izq": None,
         "deslizar_der": None,
         "zoom_2m": None,
@@ -247,7 +256,7 @@ PERFILES = {
                 "SHAKA": ("escape", "Menu (Esc)", "tap"),
                 "PULGAR_ARRIBA": ("1", "Arma 1", "tap"),
                 "PULGAR_ABAJO": ("2", "Arma 2", "tap"),
-                # "CUATRO" sin asignar = cambiar de perfil (mantener 2 s)
+                # "CUATRO" sin asignar = caminar, igual que la palma abierta
             },
         },
     },
@@ -347,6 +356,23 @@ def tecla_arriba(k):
         _enviar(_INPUT(type=1, u=_UNION(ki=_KEYBDINPUT(0, cod, 0x0008 | 0x0002 | (0x0001 if ext else 0), 0, 0))))
     else:
         pyautogui.keyUp(k)
+
+
+_BOTONES = {"left": (0x0002, 0x0004), "right": (0x0008, 0x0010), "middle": (0x0020, 0x0040)}
+
+
+def boton_abajo(boton, directo=False):
+    if directo and _WIN:
+        _enviar(_INPUT(type=0, u=_UNION(mi=_MOUSEINPUT(0, 0, 0, _BOTONES[boton][0], 0, 0))))
+    else:
+        pyautogui.mouseDown(button=boton)
+
+
+def boton_arriba(boton, directo=False):
+    if directo and _WIN:
+        _enviar(_INPUT(type=0, u=_UNION(mi=_MOUSEINPUT(0, 0, 0, _BOTONES[boton][1], 0, 0))))
+    else:
+        pyautogui.mouseUp(button=boton)
 
 
 def mover_relativo(dx, dy):
@@ -477,10 +503,10 @@ class Mano:
         return sum(self.ext.values())
 
 
-def clasificar(m, pinza_actual=None):
+def clasificar(m, pinza_actual=None, pinza_off=PINZA_OFF):
     """Devuelve el gesto 'crudo' de la mano en este frame."""
     # 1) si ya habia una pinza, se mantiene hasta que se abra bastante (histeresis)
-    if pinza_actual and m.ratio[pinza_actual] < PINZA_OFF:
+    if pinza_actual and m.ratio[pinza_actual] < pinza_off:
         return "PINZA_" + pinza_actual.upper()
     # 2) puno y pulgares (los 4 dedos doblados)
     if all(m.plegado.values()):
@@ -516,7 +542,7 @@ class Estabilizador:
     def __init__(self):
         self.estable, self.cand, self.n = "NINGUNO", None, 0
 
-    def actualizar(self, g):
+    def actualizar(self, g, frames_pinza=2):
         if g == self.estable:
             self.cand, self.n = None, 0
             return g
@@ -524,7 +550,7 @@ class Estabilizador:
             self.n += 1
         else:
             self.cand, self.n = g, 1
-        necesarios = 2 if ("PINZA" in g or "PINZA" in self.estable) else FRAMES_ESTABLE
+        necesarios = frames_pinza if ("PINZA" in g or "PINZA" in self.estable) else FRAMES_ESTABLE
         if self.n >= necesarios:
             self.estable, self.cand, self.n = g, None, 0
         return self.estable
@@ -583,6 +609,12 @@ class App:
 
     def ku(self, k):
         tecla_arriba(k)
+
+    def bd(self, boton):
+        boton_abajo(boton, bool(self.P("directo")))
+
+    def bu(self, boton):
+        boton_arriba(boton, bool(self.P("directo")))
 
     def presionar(self, ks):
         """Pulsa una tecla o combinacion (ctrl+c)."""
@@ -658,6 +690,10 @@ class App:
             if mod:
                 self.ku(mod)
             pyautogui.moveTo(x, y)
+        elif accion == "@siguiente_perfil":
+            i = (ORDEN_PERFILES.index(self.perfil) + 1) % len(ORDEN_PERFILES)
+            self.cambiar_perfil(ORDEN_PERFILES[i], manual=True)
+            return
         elif accion.startswith("@"):
             return
         else:
@@ -673,7 +709,7 @@ class App:
     # ---------- soltar todo (seguridad) ----------
     def soltar_principal(self):
         if self.pinza and self.pinza["arrastrando"]:
-            pyautogui.mouseUp(button=self.pinza["boton"])
+            self.bu(self.pinza["boton"])
             if self.pinza["mod"]:
                 self.ku(self.pinza["mod"])
         self.pinza = None
@@ -749,7 +785,20 @@ class App:
             self.pinza = {"dedo": dedo, "cfg": self.P("pinza_" + dedo) or {}, "t0": ahora,
                           "pos": self.pos_hace(RETRASO_CLIC), "palma0": m.palma,
                           "arrastrando": False, "largo": False, "boton": None, "mod": None}
-        elif g == "DOS":
+            cfg = self.pinza["cfg"]
+            if cfg.get("gatillo"):
+                # pulsa el boton YA (sin esperar a soltar la pinza): disparo inmediato
+                boton, desc = cfg["gatillo"]
+                self.bd(boton)
+                self.pinza.update(arrastrando=True, boton=boton)
+                self.avisar(desc)
+            elif cfg.get("rafaga"):
+                boton, desc = cfg["rafaga"]
+                self.bd(boton)
+                self.bu(boton)
+                self.pinza.update(largo=True, rafaga=boton, t_clic=ahora)
+                self.avisar(desc)
+        elif g == "DOS" and self.P("dos"):
             self.scroll_ref, self.scroll_acum = m.palma[1], 0.0
         elif g == "SHAKA":
             self.vol_ref = m.palma[1]
@@ -768,7 +817,7 @@ class App:
         if g.startswith("PINZA") and self.pinza:
             p = self.pinza
             if p["arrastrando"]:
-                pyautogui.mouseUp(button=p["boton"])
+                self.bu(p["boton"])
                 if p["mod"]:
                     self.ku(p["mod"])
             elif not p["largo"]:
@@ -828,6 +877,16 @@ class App:
 
         if g == "INDICE":
             mover = True
+        elif g.startswith("PINZA") and self.pinza and self.pinza.get("rafaga"):
+            p = self.pinza
+            # la camara va a ~30 fps: si toca mas de un clic en este frame, se hacen todos (maximo 3)
+            pendientes = min(int((ahora - p["t_clic"]) * RAFAGA_CPS), 3)
+            for _ in range(pendientes):
+                self.bd(p["rafaga"])
+                self.bu(p["rafaga"])
+            if pendientes:
+                p["t_clic"] = max(p["t_clic"] + pendientes / RAFAGA_CPS, ahora - 1.0 / RAFAGA_CPS)
+            mover = True  # se puede apuntar mientras dispara
         elif g.startswith("PINZA") and self.pinza:
             p = self.pinza
             mant = p["cfg"].get("mantener")
@@ -839,7 +898,7 @@ class App:
                         self.mover(*p["pos"])
                     if mod:
                         self.kd(mod)
-                    pyautogui.mouseDown(button=boton)
+                    self.bd(boton)
                     p.update(arrastrando=True, boton=boton, mod=mod)
                     self.avisar(desc)
                 elif not mant and sostenido > T_MANTENER_PINZA:
@@ -867,7 +926,8 @@ class App:
                     self.vol_ref = m.palma[1]
                     self.avisar("Volumen -")
             else:
-                self.accion_mantenida("shaka", T_GESTO, sostenido, "Shaka")
+                cambia = a and a[0] == "@siguiente_perfil"
+                self.accion_mantenida("shaka", T_PERFIL_JUEGO if cambia else T_GESTO, sostenido, "Shaka")
         elif g == "TRES":
             self.accion_mantenida("tres", T_GESTO, sostenido, "3 dedos")
         elif g == "PUNO":
@@ -952,11 +1012,6 @@ class App:
                     self.avisar(desc)
                 else:
                     self.ejecutar(teclas, desc)
-        if g == "CUATRO" and "CUATRO" not in gestos and not self.gs_disparado:
-            t = ahora - self.gs_t0
-            self.progreso = (t / T_IZQ_PERFIL_JUEGO, "Cambiar perfil")
-            if t >= T_IZQ_PERFIL_JUEGO:
-                self.siguiente_perfil(ahora)
 
     def paso_secundaria(self, m, g, ahora):
         if self.P("teclado_izq"):
@@ -1004,7 +1059,7 @@ class App:
             ang = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
             if self.dm is None:
                 if self.pinza and self.pinza["arrastrando"]:
-                    pyautogui.mouseUp(button=self.pinza["boton"])
+                    self.bu(self.pinza["boton"])
                     if self.pinza["mod"]:
                         self.ku(self.pinza["mod"])
                 self.pinza = None  # cancela el clic de la pinza
@@ -1094,11 +1149,14 @@ class App:
             self.t_vista_s, self.ult_palma_s = ahora, secundaria.palma
 
         dedo = self.g.split("_")[1].lower() if self.g.startswith("PINZA") else None
-        crudo_p = clasificar(principal, dedo) if principal else ""
+        rapida = bool(self.P("pinza_rapida"))
+        off = PINZA_OFF_RAPIDA if rapida else PINZA_OFF
+        fp = FRAMES_PINZA_RAPIDA if rapida else 2
+        crudo_p = clasificar(principal, dedo, off) if principal else ""
         dedo_s = self.gs.split("_")[1].lower() if self.gs.startswith("PINZA") else None
-        crudo_s = clasificar(secundaria, dedo_s) if secundaria else ""
-        gp = self.est_p.actualizar(crudo_p) if principal else None
-        gs = self.est_s.actualizar(crudo_s) if secundaria else None
+        crudo_s = clasificar(secundaria, dedo_s, off) if secundaria else ""
+        gp = self.est_p.actualizar(crudo_p, fp) if principal else None
+        gs = self.est_s.actualizar(crudo_s, fp) if secundaria else None
 
         conjunto = False
         if principal and secundaria:
@@ -1181,6 +1239,10 @@ class App:
 
         def pz(k):
             v = perf.get(k) or {}
+            if v.get("gatillo"):
+                return f"{v['gatillo'][1]} (al instante)"
+            if v.get("rafaga"):
+                return f"{v['rafaga'][1]} {RAFAGA_CPS}/s"
             t = v["tap"][1] if v.get("tap") else "-"
             return t + (f" | mant: {v['mantener'][1]}" if v.get("mantener") else "")
 
@@ -1192,8 +1254,6 @@ class App:
                                                       if j.get(k)))]
             for g_, (_t, desc, modo) in ti.get("gestos", {}).items():
                 seccion_izq.append((NOMBRES.get(g_, g_), desc + (" (mantener)" if modo == "mantener" else "")))
-            if "CUATRO" not in ti.get("gestos", {}):
-                seccion_izq.append((f"4 dedos {T_IZQ_PERFIL_JUEGO:g}s", "Cambiar perfil"))
             seccion_dos = [("Ambas palmas 1.2s", "Pausa / reanudar")]
         else:
             seccion_izq = [("#", "MANO IZQUIERDA"),
@@ -1215,7 +1275,7 @@ class App:
             ("3 dedos 0.8s", d("tres")),
             ("Puno 0.8s", d("puno")),
             ("Palma quieta 1s", d("palma")),
-            ("Shaka", d("shaka")),
+            (f"Shaka {T_PERFIL_JUEGO:g}s" if (perf.get("shaka") or ("",))[0] == "@siguiente_perfil" else "Shaka", d("shaka")),
             ("Pulgar arr / abj", f"{d('pulgar_arriba')} / {d('pulgar_abajo')}"),
             ("Deslizar izq / der", f"{d('deslizar_izq')} / {d('deslizar_der')}"),
             *seccion_izq,

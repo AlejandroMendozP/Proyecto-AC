@@ -204,7 +204,7 @@ Los gestos que se mantienen (tres dedos, puño, palma) muestran una **barra de p
 ### Juego (mano izquierda = teclado)
 
 Este perfil sirve para jugar: la **mano derecha es el mouse** y la **mano izquierda es el teclado**.
-Actívalo con la tecla `5` o con 4 dedos de la mano izquierda. También se activa solo si la ventana activa se llama *Minecraft* o *Roblox* (puedes añadir más juegos en `"ventana"`).
+Actívalo con la tecla `5` o con 4 dedos de la mano izquierda (desde otro perfil). También se activa solo si la ventana activa se llama *Minecraft* o *Roblox* (puedes añadir más juegos en `"ventana"`).
 
 #### Mano izquierda: joystick W / A / S / D
 
@@ -239,24 +239,38 @@ Mientras mueves el joystick puedes hacer estos gestos con la misma mano:
 | 3 dedos | `Q` (habilidad) | un toque |
 | Shaka | `Esc` (menú) | un toque |
 | Pulgar arriba / abajo | `1` / `2` (armas) | un toque |
-| 4 dedos, **2 s** | Cambiar de perfil | — |
+| 4 dedos | (solo caminar, igual que la palma) | — |
 
-#### Mano derecha: mouse para juegos
+#### Mano derecha: solo mouse (mano "pistola")
 
-| Gesto derecho | Acción |
+En el perfil Juego la mano derecha hace **solo lo que hace un mouse**: mover, clic izquierdo y clic derecho. Los demás gestos de la derecha no hacen nada.
+
+La forma más rápida de hacer clic es poner la mano como una **pistola**: índice arriba y pulgar hacia afuera. Así se apunta y se dispara sin mover el índice, por lo que la puntería no se desvía.
+
+| Mano derecha | Acción |
 |---|---|
-| **Índice arriba** | Mover la cámara / apuntar |
-| **Puño** (o cualquier otro gesto) | "Levantar el mouse": la cámara se queda quieta y puedes recolocar la mano |
-| Pinza índice | Clic / mantener: **disparar** o romper (botón izquierdo pulsado) |
-| Pinza medio | Clic derecho / mantener: **apuntar** o usar (botón derecho pulsado) |
-| Pinza anular | `V` (cuerpo a cuerpo) |
-| 2 dedos sube/baja | Rueda del mouse (cambiar arma u objeto) |
-| 3 dedos 0,8 s | `Tab` (inventario) |
-| Palma quieta 1 s | `M` (mapa) |
-| Shaka 0,8 s | `G` (granada) |
-| Pulgar arriba / abajo | `3` / `4` (armas) |
+| **Índice arriba**, pulgar afuera | Mover el mouse (apuntar) |
+| **Bajar el pulgar** contra el costado del índice | **Clic izquierdo**. Queda pulsado mientras el pulgar siga bajado (disparo continuo); súbelo y bájalo rápido para hacer clics rápidos. |
+| **Índice + medio arriba** | **Clic derecho mantenido** (apuntar con la mira). El mouse se sigue moviendo. |
+| Índice + medio **y** bajar el pulgar | **Los dos botones a la vez** (apuntar y disparar) |
+| Pinza índice / pinza medio | También clic izquierdo / derecho: se pulsa al cerrar la pinza y se suelta al abrirla |
+| **Puño** (o cualquier otro gesto) | "Levantar el mouse": suelta los botones y puedes recolocar la mano |
+| **Shaka** 🤙 durante **1,5 s** | **Cambiar de perfil** (sale del modo Juego) |
+
+**Cambiar de perfil en el Juego.** Con la mano izquierda ya no se puede: la palma abierta (caminar) y los 4 dedos se diferencian solo por el pulgar, y el programa los confundía. Ahora se hace con un **shaka de la mano derecha durante 1,5 s** (o con las teclas `1`–`5`).
+
+Junto al pulgar se ve en el video el texto `gatillo 0.xx`, que se pone **rojo** cuando el clic está pulsado. Ese número sirve para ajustar `GATILLO_ON` y `GATILLO_OFF` a tu mano. Abajo a la izquierda se muestran los botones pulsados (`CLIC IZQ`, `CLIC DER`).
 
 En este perfil el ratón es **relativo**: mueve el ratón lo mismo que se mueve la mano, como un ratón de verdad, en vez de ponerlo en un punto de la pantalla. Así funciona en juegos 3D, que bloquean el cursor en el centro. Si llegas al borde, haz un puño, recoloca la mano y vuelve a levantar el índice.
+
+**Clics rápidos.** En los demás perfiles el clic se hace al *soltar* la pinza, para distinguir un clic de un arrastre. En el perfil Juego las pinzas funcionan como un gatillo:
+
+- El botón se pulsa en el mismo frame en que se detecta la pinza.
+- Para soltarla basta con abrir un poco los dedos (`PINZA_OFF_RAPIDA`).
+- No espera frames de confirmación para pulsar (`FRAMES_PINZA_RAPIDA = 1`).
+- Para soltar pide 2 frames seguidos abiertos (`FRAMES_SOLTAR_PINZA = 2`). Así un clic mantenido no se corta si la cámara falla en un frame.
+
+Así se pueden hacer varios clics por segundo, y mientras mantienes un clic puedes seguir moviendo el mouse.
 
 En este perfil no hay zoom con dos manos ni aplauso, para que cada mano trabaje por su lado. La pausa con las dos palmas abiertas sigue funcionando.
 
@@ -272,7 +286,7 @@ Cada 0,7 s el programa lee el **título de la ventana activa** (con `pygetwindow
 - Si contiene `minecraft` o `roblox` → perfil Juego
 - Si no → perfil General
 
-Si eliges un perfil a mano (teclas `1`–`5` o 4 dedos con la izquierda), el modo automático se apaga. Pulsa `A` para encenderlo otra vez.
+Si eliges un perfil a mano (teclas `1`–`5`, 4 dedos con la izquierda o, en el Juego, shaka derecho), el modo automático se apaga. Pulsa `A` para encenderlo otra vez.
 
 ---
 
@@ -326,10 +340,15 @@ Todo se ajusta al principio de [mouse_gestos_pro.py](mouse_gestos_pro.py), en el
 | `SWIPE_DIST` / `SWIPE_TIEMPO` | `0.20` / `0.30` s | Cuánto y en cuánto tiempo hay que mover la mano para que cuente como deslizar. |
 | `SCROLL_VEL` | `6` | Velocidad máxima de scroll (muescas por segundo). |
 | `T_PERDIDA` | `0.35` s | Si la mano desaparece más que esto, se suelta todo (botones y teclas). |
+| `GATILLO_ON` / `GATILLO_OFF` | `0.32` / `0.42` | Gatillo del pulgar: distancia (en tamaños de mano) para pulsar y para soltar el clic. Míralo en el número `gatillo` del video. |
+| `FRAMES_SOLTAR_PINZA` | `2` | Frames abiertos seguidos para soltar una pinza en el perfil Juego (evita cortes al mantener). |
+| `PINZA_OFF_RAPIDA` | `0.33` | En el perfil Juego, cuánto abrir los dedos para soltar la pinza. Más bajo = puedes repetir más rápido. |
+| `FRAMES_PINZA_RAPIDA` | `1` | Frames para confirmar una pinza en el perfil Juego. Pon `2` si dispara solo sin querer. |
+| `RAFAGA_CPS` | `12` | Clics por segundo del modo ráfaga. |
 | `SENS_JUEGO` | `1.0` | Sensibilidad de la cámara en el perfil Juego. Súbela si giras poco, bájala si giras demasiado. |
 | `JOY_ON` / `JOY_OFF` | `0.45` / `0.30` | Cuánto mover la mano izquierda (en tamaños de mano) para pulsar W/A/S/D, y dónde se sueltan al volver. |
 | `JOY_T_CENTRAR` | `0.3` s | Tiempo que espera al ver la mano izquierda antes de fijar el centro del joystick. |
-| `T_IZQ_PERFIL_JUEGO` | `2.0` s | En el perfil Juego, 4 dedos se mantiene más tiempo para no cambiar de perfil sin querer. |
+| `T_PERFIL_JUEGO` | `1.5` s | En el perfil Juego, tiempo de shaka con la mano derecha para cambiar de perfil. |
 | `TECLAS_DIRECTAS` | `True` | En Windows, envía las teclas por código físico (*scancode*), que es lo que leen los juegos. |
 
 ---
@@ -456,6 +475,8 @@ Para zoom y rotación con dos manos, la acción es un par: `(("acción +", "acci
 |---|---|
 | `"directo": True` | Envía las teclas por código físico (los juegos las detectan mejor). |
 | `"mouse_relativo": True` | La mano derecha mueve el ratón por desplazamiento, para juegos 3D. |
+| `"pistola": {"pulgar": "left", "dos_dedos": "right"}` | Mano pistola: bajar el pulgar = botón `pulgar`; índice + medio = botón `dos_dedos`. Pon `None` en cualquiera para desactivarlo. |
+| `"pinza_rapida": True` | Pinzas sin espera y fáciles de soltar (ver `PINZA_OFF_RAPIDA` y `FRAMES_PINZA_RAPIDA`). |
 | `"teclado_izq": {...}` | La mano izquierda pasa a ser teclado. Tiene dos partes: |
 
 ```python
@@ -469,8 +490,13 @@ Para zoom y rotación con dos manos, la acción es un par: `(("acción +", "acci
 },
 ```
 
+Además de `tap` y `mantener`, una pinza puede ser:
+
+- `{"gatillo": ("left", "Disparar")}`: pulsa el botón al cerrar la pinza y lo suelta al abrirla.
+- `{"rafaga": ("left", "Ráfaga")}`: clics repetidos mientras la pinza está cerrada.
+
 - **`joystick`**: qué tecla corresponde a cada dirección. Para usar las flechas, pon `"up"`, `"down"`, `"left"` y `"right"`.
-- **`gestos`**: los nombres posibles son `PALMA`, `PUNO`, `INDICE`, `DOS`, `TRES`, `CUATRO`, `SHAKA`, `PULGAR_ARRIBA`, `PULGAR_ABAJO`, `PINZA_INDICE`, `PINZA_MEDIO` y `PINZA_ANULAR`. Si no asignas `CUATRO`, sirve para cambiar de perfil.
+- **`gestos`**: los nombres posibles son `PALMA`, `PUNO`, `INDICE`, `DOS`, `TRES`, `CUATRO`, `SHAKA`, `PULGAR_ARRIBA`, `PULGAR_ABAJO`, `PINZA_INDICE`, `PINZA_MEDIO` y `PINZA_ANULAR`. Si no asignas `CUATRO`, solo camina, igual que la palma.
 
 Para tener varios juegos con controles distintos, copia el perfil `"juego"` con otra clave (por ejemplo `"minecraft"`), cambia sus teclas y su `"ventana"`, y agrégalo a `ORDEN_PERFILES`. Tendrá su propia tecla numérica (`6`, `7`…).
 
@@ -512,6 +538,12 @@ Comprueba que estés en el perfil Juego (`"directo": True`). Algunos juegos con 
 
 **La cámara del juego gira muy poco o demasiado**
 Ajusta `SENS_JUEGO` o la sensibilidad dentro del juego.
+
+**Con el pulgar, dispara solo o no dispara**
+Mira el número `gatillo` del video. Con el pulgar afuera debe ser claramente mayor que `GATILLO_OFF`, y con el pulgar bajado, menor que `GATILLO_ON`. Ajusta esos dos valores a lo que veas. Si apuntas con el pulgar metido en la mano, sácalo como una pistola.
+
+**Dispara solo, sin querer**
+Pon `FRAMES_PINZA_RAPIDA = 2` o sube `PINZA_OFF_RAPIDA` un poco (por ejemplo a `0.34`).
 
 **El personaje camina solo**
 El centro del joystick quedó mal puesto. Saca la mano izquierda de la cámara y vuelve a ponerla en el sitio que quieras como centro. Si hace falta, sube `JOY_ON`.
