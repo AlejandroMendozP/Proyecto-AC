@@ -1,0 +1,4 @@
+mediapipe
+pyautogui
+pygetwindow
+pillow

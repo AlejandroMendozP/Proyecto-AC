@@ -1,0 +1,36 @@
+# Entorno virtual (se recrea con: pip install -r requirements.txt)
+venv/
+.venv/
+env/
+
+# Archivos compilados de Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Modelo de MediaPipe (~8 MB, el script lo descarga solo si falta)
+hand_landmarker.task
+*.task
+
+# Capturas de pantalla generadas por el programa (pueden tener datos personales)
+capturas/
+
+# Secretos y configuración local
+.env
+*.env
+
+# Logs y temporales
+*.log
+*.tmp
+
+# Archivos de editores y del sistema
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Empaquetados (PyInstaller)
+build/
+dist/
+*.spec
