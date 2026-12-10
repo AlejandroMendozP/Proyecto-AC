@@ -35,7 +35,7 @@ Detecta en que app estas (ventana activa, solo Windows) y cambia los gestos solo
    Puno = Shift (correr) | Pinza indice = Espacio (saltar) | 2 dedos = Ctrl (agacharse)
    Pinza medio = E | Pinza anular = R | Indice = F | 3 dedos = Q | Shaka = Esc
    Pulgar arriba / abajo = 1 / 2 | 4 dedos = caminar (igual que la palma)
- Cambiar de perfil en el juego: SHAKA con la mano DERECHA durante 1.5 s
+ Cambiar de perfil en el juego: PULGAR ARRIBA con la mano DERECHA durante 1 s
    Para recentrar el joystick: saca la mano izquierda de la camara y vuelve a ponerla.
 
 Teclas (con la ventana del video seleccionada):
@@ -107,7 +107,7 @@ SENS_JUEGO = 1.0              # sensibilidad de la camara del juego (mouse relat
 JOY_ON = 0.45                 # cuanto mover la mano izquierda (en tamanos de mano) para pulsar W/A/S/D
 JOY_OFF = 0.30                # al volver al centro se suelta aqui (menor que JOY_ON)
 JOY_T_CENTRAR = 0.3           # s que espera al ver la mano izquierda antes de fijar el centro
-T_PERFIL_JUEGO = 1.5          # s de shaka con la mano DERECHA para cambiar de perfil en el juego
+T_PERFIL_JUEGO = 1.0          # s de pulgar arriba con la mano DERECHA para cambiar de perfil en el juego
 TECLAS_DIRECTAS = True        # en Windows, enviar teclas por codigo fisico (los juegos las detectan mejor)
 VENTANA = "Mouse con gestos"
 PANEL_ANCHO = 430
@@ -235,8 +235,8 @@ PERFILES = {
         "tres": None,
         "puno": None,                       # puno = levantar el mouse (sin accion)
         "palma": None,
-        "shaka": ("@siguiente_perfil", "Cambiar perfil"),  # shaka DERECHO 1.5 s (la izquierda camina)
-        "pulgar_arriba": None,
+        "shaka": None,
+        "pulgar_arriba": ("@siguiente_perfil", "Cambiar perfil"),  # pulgar arriba DERECHO 1 s
         "pulgar_abajo": None,
         "deslizar_izq": None,
         "deslizar_der": None,
@@ -809,7 +809,7 @@ class App:
                 for k in self.teclas_gesto:
                     self.kd(k)
                 self.avisar(a[1])
-            elif a:
+            elif a and a[0] != "@siguiente_perfil":
                 self.ejecutar(a[0], a[1])
                 self.t_rep = ahora
 
@@ -934,7 +934,9 @@ class App:
             self.accion_mantenida("puno", T_GESTO, sostenido, "Puno")
         elif g in ("PULGAR_ARRIBA", "PULGAR_ABAJO"):
             a = self.P(g.lower())
-            if a and not a[0].startswith("@sostener:") and ahora - self.t_rep > T_REPETIR:
+            if a and a[0] == "@siguiente_perfil":
+                self.accion_mantenida(g.lower(), T_PERFIL_JUEGO, sostenido, "Pulgar")
+            elif a and not a[0].startswith("@sostener:") and ahora - self.t_rep > T_REPETIR:
                 self.ejecutar(a[0], a[1])
                 self.t_rep = ahora
         elif g in ("PALMA", "CUATRO"):
@@ -1235,6 +1237,8 @@ class App:
 
         def d(k):
             v = perf.get(k)
+            if v and v[0] == "@siguiente_perfil":
+                return f"{v[1]} {T_PERFIL_JUEGO:g}s"
             return v[1] if v else "-"
 
         def pz(k):
@@ -1275,7 +1279,7 @@ class App:
             ("3 dedos 0.8s", d("tres")),
             ("Puno 0.8s", d("puno")),
             ("Palma quieta 1s", d("palma")),
-            (f"Shaka {T_PERFIL_JUEGO:g}s" if (perf.get("shaka") or ("",))[0] == "@siguiente_perfil" else "Shaka", d("shaka")),
+            ("Shaka", d("shaka")),
             ("Pulgar arr / abj", f"{d('pulgar_arriba')} / {d('pulgar_abajo')}"),
             ("Deslizar izq / der", f"{d('deslizar_izq')} / {d('deslizar_der')}"),
             *seccion_izq,

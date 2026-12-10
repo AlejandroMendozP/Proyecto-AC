@@ -255,9 +255,9 @@ La forma más rápida de hacer clic es poner la mano como una **pistola**: índi
 | Índice + medio **y** bajar el pulgar | **Los dos botones a la vez** (apuntar y disparar) |
 | Pinza índice / pinza medio | También clic izquierdo / derecho: se pulsa al cerrar la pinza y se suelta al abrirla |
 | **Puño** (o cualquier otro gesto) | "Levantar el mouse": suelta los botones y puedes recolocar la mano |
-| **Shaka** 🤙 durante **1,5 s** | **Cambiar de perfil** (sale del modo Juego) |
+| **Pulgar arriba** 👍 durante **1 s** | **Cambiar de perfil** (sale del modo Juego) |
 
-**Cambiar de perfil en el Juego.** Con la mano izquierda ya no se puede: la palma abierta (caminar) y los 4 dedos se diferencian solo por el pulgar, y el programa los confundía. Ahora se hace con un **shaka de la mano derecha durante 1,5 s** (o con las teclas `1`–`5`).
+**Cambiar de perfil en el Juego.** Con la mano izquierda ya no se puede: la palma abierta (caminar) y los 4 dedos se diferencian solo por el pulgar, y el programa los confundía. Ahora se hace con el **pulgar arriba 👍 de la mano derecha durante 1 s** (o con las teclas `1`–`5`). Es el gesto más fácil de hacer y de detectar, y en el modo Juego la mano derecha no lo usa para nada más.
 
 Junto al pulgar se ve en el video el texto `gatillo 0.xx`, que se pone **rojo** cuando el clic está pulsado. Ese número sirve para ajustar `GATILLO_ON` y `GATILLO_OFF` a tu mano. Abajo a la izquierda se muestran los botones pulsados (`CLIC IZQ`, `CLIC DER`).
 
@@ -286,7 +286,7 @@ Cada 0,7 s el programa lee el **título de la ventana activa** (con `pygetwindow
 - Si contiene `minecraft` o `roblox` → perfil Juego
 - Si no → perfil General
 
-Si eliges un perfil a mano (teclas `1`–`5`, 4 dedos con la izquierda o, en el Juego, shaka derecho), el modo automático se apaga. Pulsa `A` para encenderlo otra vez.
+Si eliges un perfil a mano (teclas `1`–`5`, 4 dedos con la izquierda o, en el Juego, pulgar arriba con la derecha), el modo automático se apaga. Pulsa `A` para encenderlo otra vez.
 
 ---
 
@@ -348,7 +348,7 @@ Todo se ajusta al principio de [mouse_gestos_pro.py](mouse_gestos_pro.py), en el
 | `SENS_JUEGO` | `1.0` | Sensibilidad de la cámara en el perfil Juego. Súbela si giras poco, bájala si giras demasiado. |
 | `JOY_ON` / `JOY_OFF` | `0.45` / `0.30` | Cuánto mover la mano izquierda (en tamaños de mano) para pulsar W/A/S/D, y dónde se sueltan al volver. |
 | `JOY_T_CENTRAR` | `0.3` s | Tiempo que espera al ver la mano izquierda antes de fijar el centro del joystick. |
-| `T_PERFIL_JUEGO` | `1.5` s | En el perfil Juego, tiempo de shaka con la mano derecha para cambiar de perfil. |
+| `T_PERFIL_JUEGO` | `1.0` s | En el perfil Juego, tiempo de pulgar arriba con la mano derecha para cambiar de perfil. |
 | `TECLAS_DIRECTAS` | `True` | En Windows, envía las teclas por código físico (*scancode*), que es lo que leen los juegos. |
 
 ---
